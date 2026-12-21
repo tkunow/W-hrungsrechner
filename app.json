@@ -1,4 +1,12 @@
 {
   "name": "currency_checker",
-  "slug": "currency_checker"
+  "slug": "currency_checker",
+  "scheme": "currency-checker",
+  "plugins": [
+    "expo-router",
+    "expo-status-bar"
+  ],
+  "experiments": {
+      "typedRoutes": true
+    }
 }

@@ -1,15 +1,16 @@
+import { Link } from 'expo-router';
 import { StyleSheet, Text, View, Pressable } from "react-native";
-import { Router, Link } from "./react-router";
 import { useState } from 'react';
 
 type CurrentCurrency = "currency_1" | "currency_2";
 
-const App = () => (
-    <Router>
+
+export default function Home() {
+    return (
         <View style={styles.container}>
             <View>
                 <View style={styles.country}>
-                    <Link to="/">
+                    <Link href="/country_select">
                         <Text style={styles.countryText}>Country_1</Text>
                     </Link>
                     <Text style={styles.countryText}>
@@ -17,7 +18,7 @@ const App = () => (
                     </Text>
                 </View>
                 <View style={styles.country}>
-                    <Link to="/about">
+                    <Link href="/country_select">
                         <Text style={styles.countryText}>Country_2</Text>
                     </Link>
                     <Text style={styles.countryText}>
@@ -27,8 +28,8 @@ const App = () => (
             </View>
             <NumberLayout />
         </View>
-    </Router>
-);
+    );
+}
 
 // Number Button for number field
 interface KeyButtonObj {
@@ -156,5 +157,3 @@ const styles = StyleSheet.create({
         borderWidth: 2,
     }
 });
-
-export default App;
