@@ -123,7 +123,7 @@ function NumberLayout({currency, setCurrency}: NumberLayoutObj){
 
     return (
         <View style={styles.numberPad}>
-            <View style={styles.numberRow}>
+           <View style={styles.numberRow}>
                 <KeyButton value="C" on_press={() => setCurrency(0)}/>
                 <KeyButton value="<-" on_press={() => sliceCurrency()}/>
                 <KeyButton value="up" on_press={() => {}}/>

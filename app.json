@@ -7,6 +7,15 @@
     "expo-status-bar"
   ],
   "experiments": {
-      "typedRoutes": true
+    "typedRoutes": true
+  },
+  "extra": {
+    "router": {},
+    "eas": {
+      "projectId": "c58a2785-9045-452e-8f34-a4218c26296a"
     }
+  },
+  "android": {
+    "package": "com.tkunow.currency_checker"
+  }
 }
