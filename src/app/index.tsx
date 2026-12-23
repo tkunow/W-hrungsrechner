@@ -1,36 +1,80 @@
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View, Pressable } from "react-native";
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
-type CurrentCurrency = "currency_1" | "currency_2";
-
+interface CountryObj {
+    country: string;
+    code: string;
+}
 
 export default function Home() {
-    const [currency, setCurrency] = useState<string>("0");
-    const [country_1, setCountry_1] = useState<string>("Deutschland")
-    const [country_2, setCountry_2] = useState<string>("Taiwan")
+    const [money_1, setMoney_1] = useState<number>(0);
+    const [country_1, setCountry_1] = useState<CountryObj>({country: "Deutschland", code: "eur"})
+    const [country_2, setCountry_2] = useState<CountryObj>({country: "Taiwan", code: "twd"})
+    const [rate, setRate] = useState<number>(0)
+
+    const currency_format_1 = new Intl.NumberFormat("de-DE", {
+        style: "currency",
+        currency: country_1.code.toUpperCase()
+    }).format(money_1);
+    const currency_format_2 = new Intl.NumberFormat("de-DE", {
+        style: "currency",
+        currency: country_2.code.toUpperCase()
+    }).format(money_1 * rate);
+
+    var { target, country, code } = useLocalSearchParams();
+    useEffect(() => {
+        if (typeof country !== "string" || typeof code !== "string"){
+            return;
+        }
+        if (target == "1") {
+            setCountry_1({country: country, code: code});
+            getRate(code, country_2.code);
+        }
+        else {
+            setCountry_2({country: country, code: code});
+            getRate(country_1.code, code);
+        }
+    },[target, country, code]);
+
+    useEffect(() => {
+        getRate(country_1.code, country_2.code);
+    }, []);
+
+    const getRate = async (base: string, quote: string) => {
+        try {
+            const response = await fetch(`https://api.frankfurter.dev/v2/rate/${base}/${quote}`);
+            if (!response.ok) throw new Error(`${response.status}`);
+            const result = await response.json();
+
+            setRate(result["rate"])
+        }
+        catch(error) {
+            console.error(error)
+        }
+    }
 
     return (
         <View style={styles.container}>
             <View>
-                <Link href="/country_select" asChild>
-                    <View style={styles.country}>
-                        <Text style={styles.countryText}>{country_1}</Text>
+                <Link href={{pathname: "/country_select", params: {target: 1}}} asChild>
+                    <Pressable style={styles.country}>
+                        <Text style={styles.countryText}>{country_1.country}</Text>
                         <Text style={styles.countryText}>
-                            {currency}
+                            {currency_format_1}
                         </Text>
-                    </View>
+                    </Pressable>
                 </Link>
-               <Link href="/country_select" asChild>
-                    <View style={styles.country}>
-                        <Text style={styles.countryText}>{country_2}</Text>
+               <Link href={{pathname: "/country_select", params: {target: 2}}} asChild>
+                    <Pressable style={styles.country}>
+                        <Text style={styles.countryText}>{country_2.country}</Text>
                         <Text style={styles.countryText}>
-                            0
+                            {currency_format_2}
                         </Text>
-                    </View>
+                    </Pressable>
                </Link>
             </View>
-            <NumberLayout currency={currency} setCurrency={setCurrency}/>
+            <NumberLayout currency={money_1} setCurrency={setMoney_1}/>
         </View>
     );
 }
@@ -53,34 +97,34 @@ function KeyButton({value, on_press}: KeyButtonObj){
 }
 
 interface NumberLayoutObj {
-    currency: string;
-    setCurrency: (arg: string) => void;
+    currency: number;
+    setCurrency: (arg: number) => void;
 }
 
 // Field layout for number pad
 function NumberLayout({currency, setCurrency}: NumberLayoutObj){
-    const changeCurrency = (current_currency: string, num: number) => {
+    const changeCurrency = (current_currency: number, num: number) => {
         var cur = Number(current_currency);
         if (cur == 0) {
-            return num.toString();
+            return num;
         }
         else {
-            return current_currency + num.toString();
+            return Number(current_currency.toString() + num.toString());
         }
     }
     const sliceCurrency = () => {
-        if (currency.length == 1) {
-            setCurrency("0");
+        if (currency.toString().length == 1) {
+            setCurrency(0);
         }
         else {
-            setCurrency(currency.slice(0, -1))
+            setCurrency(Number(currency.toString().slice(0, -1)))
         }
     }
 
     return (
         <View style={styles.numberPad}>
             <View style={styles.numberRow}>
-                <KeyButton value="C" on_press={() => setCurrency("0")}/>
+                <KeyButton value="C" on_press={() => setCurrency(0)}/>
                 <KeyButton value="<-" on_press={() => sliceCurrency()}/>
                 <KeyButton value="up" on_press={() => {}}/>
                 <KeyButton value="/" on_press={() => {}}/>
@@ -123,7 +167,7 @@ const styles = StyleSheet.create({
         justifyContent: "space-between"
     },
     country: {
-        flexDirection: "row",
+        //flexDirection: "row",
         padding: 10,
         justifyContent: "space-between",
         borderRadius: 8,
